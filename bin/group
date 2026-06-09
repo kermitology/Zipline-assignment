@@ -1,0 +1,44 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "csv_processor"
+
+def usage
+  <<~USAGE
+    Usage: group <file> <matching_type>
+
+    Arguments:
+      file           Path to the input CSV file
+      matching_type  One of: same_email, same_phone, same_email_or_phone
+
+    Examples:
+      group input1.csv same_email
+      group input2.csv same_phone
+      group input3.csv same_email_or_phone
+
+    Output is written to stdout. Redirect to save to a file:
+      group input1.csv same_email > output.csv
+  USAGE
+end
+
+if ARGV.size != 2
+  warn usage
+  exit 1
+end
+
+file_path, matching_type = ARGV
+
+begin
+  processor = CsvProcessor.new(file_path, matching_type)
+  count = processor.process
+  warn "Processed #{count} rows."
+rescue ArgumentError => e
+  warn "Error: #{e.message}"
+  warn usage
+  exit 1
+rescue RuntimeError => e
+  warn "Error: #{e.message}"
+  exit 1
+end
